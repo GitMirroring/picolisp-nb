@@ -14,11 +14,11 @@
 ## You should have received a copy of the GNU General Public License
 ## along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-(de return (A) (list (list 'St) (list 'list A 'St)))
+(de st-return (A) (list (list 'St) (list 'list A 'St)))
 
-(de get () '((St) (list St St)))
+(de st-get () '((St) (list St St)))
 
-(de put (A) (list (list 'St) (list 'list NIL A)))
+(de st-put (A) (list (list 'St) (list 'list NIL A)))
 
 (de runState (M St) (M St))
 
@@ -53,18 +53,18 @@
 
 (de modify (@Fn)
    (let @Fn (cons 'quote @Fn)
-      (st->>= (get)
-         (macro '((N) (put (@Fn N)))) ) ) )
+      (st->>= (st-get)
+         (macro '((N) (st-put (@Fn N)))) ) ) )
 
 (de comp ()
-   (st->>= (get)
+   (st->>= (st-get)
       '((N)
         (st->>
-           (put (+ 2 N))
-           (return (* 3 N)))) ) )
+           (st-put (+ 2 N))
+           (st-return (* 3 N)))) ) )
 
 (de comp2 ()
-   (st->> (put 7) (get)) )
+   (st->> (st-put 7) (st-get)) )
 
 (de comp3 ()
    (modify
@@ -72,13 +72,27 @@
 
 (de comp4 ()
    (st-bind
-      (get)
-      '((R) (put (* 2 R)))
-      '((_) (get))
-      '((R) (put (+ 3 R))) ) )
+      (st-get)
+      '((R) (st-put (* 2 R)))
+      '((_) (st-get))
+      '((R) (st-put (+ 3 R))) ) )
 
 (de comp5 ()
    (st-seq
-      (put 5)
-      (put 2)
-      (put 3) ) )
+      (st-put 5)
+      (st-put 2)
+      (st-put 3) ) )
+
+(de comp6 ()
+   (st-bind
+      (st-get)
+      '((V)
+        (prinl V)
+        (st-put (+ V 1)) )
+      '((_) (st-get))
+      '((V)
+        (prinl (* V 2))
+        (st-return NIL) ) ) )
+
+
+      
