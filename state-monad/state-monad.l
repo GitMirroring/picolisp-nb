@@ -26,7 +26,17 @@
 
 (de execState (M St) (cadr (runState M St)))
 
-(de >>= (@Act1 @Fact2)
+(de st-bind @
+   (let Res (next)
+      (while (args)
+         (setq Res (st->>= Res (next))) ) ) )
+
+(de st-seq @
+   (let Res (next)
+      (while (args)
+         (setq Res (st->> Res (next))) ) ) )
+
+(de st->>= (@Act1 @Fact2)
    (let (@Act1 (cons 'quote @Act1)
          @Fact2 (cons 'quote  @Fact2))
    (macro
@@ -37,25 +47,38 @@
               Act2 (@Fact2 Iv) )
            (runState Act2 Is) ) ) ) ) )
 
-(de >> (Act1 @Act2)
+(de st->> (Act1 @Act2)
    (let @Act2 (cons 'quote @Act2)
-      (>>= Act1 (macro '((_) @Act2))) ) )
+      (st->>= Act1 (macro '((_) @Act2))) ) )
 
 (de modify (@Fn)
    (let @Fn (cons 'quote @Fn)
-      (>>= (get)
+      (st->>= (get)
          (macro '((N) (put (@Fn N)))) ) ) )
 
 (de comp ()
-   (>>= (get)
+   (st->>= (get)
       '((N)
-        (>>
+        (st->>
            (put (+ 2 N))
            (return (* 3 N)))) ) )
 
 (de comp2 ()
-   (>> (put 7) (get)) )
+   (st->> (put 7) (get)) )
 
 (de comp3 ()
    (modify
       '((N) (* 4 N)) ) )
+
+(de comp4 ()
+   (st-bind
+      (get)
+      '((R) (put (* 2 R)))
+      '((_) (get))
+      '((R) (put (+ 3 R))) ) )
+
+(de comp5 ()
+   (st-seq
+      (put 5)
+      (put 2)
+      (put 3) ) )
